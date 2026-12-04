@@ -1,0 +1,210 @@
+---
+import Marca from './Marca.astro'
+import { navegacion } from '@/content/okd'
+---
+
+{/*
+  Tres estados, resueltos con dos atributos y un solo observador:
+  - arriba del todo: transparente sobre la tinta del hero;
+  - desplazada pero aún en el hero (data-velo): tinta translúcida, para que el
+    titular no se cruce con los enlaces;
+  - pasado el hero (data-fijo): papel.
+*/}
+<header
+  id="barra"
+  data-velo="false"
+  data-fijo="false"
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300"
+>
+  <div class="lienzo flex h-16 items-center justify-between gap-6 md:h-18">
+    <a href="/" class="shrink-0" aria-label="Okumet Document, inicio">
+      <Marca tono="claro" class="barra-marca-claro" />
+      <Marca tono="oscuro" class="barra-marca-oscuro" />
+    </a>
+
+    <nav class="hidden lg:block" aria-label="Secciones">
+      <ul class="flex items-center gap-7">
+        {
+          navegacion.map((item) => (
+            <li>
+              <a href={item.ancla} class="barra-enlace text-[0.8125rem] tracking-tight transition-colors duration-200">
+                {item.etiqueta}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href="/app"
+        class="barra-cta inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-[0.8125rem] font-medium tracking-tight transition-colors duration-200"
+      >
+        Entrar
+      </a>
+
+      <button
+        id="barra-alternar"
+        type="button"
+        class="barra-icono grid size-9 shrink-0 place-items-center rounded-full border transition-colors duration-200 lg:hidden"
+        aria-controls="barra-panel"
+        aria-expanded="false"
+        aria-label="Abrir el menú de secciones"
+      >
+        <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M2 4.5h12M2 8h12M2 11.5h12" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  {/* Panel de secciones en móvil y tablet */}
+  <div id="barra-panel" hidden class="border-t border-rule bg-paper lg:hidden">
+    <nav class="lienzo py-2" aria-label="Secciones">
+      <ul>
+        {
+          navegacion.map((item) => (
+            <li>
+              <a
+                href={item.ancla}
+                class="block border-b border-rule py-3 text-[0.9375rem] tracking-tight text-tinta last:border-0"
+              >
+                {item.etiqueta}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  /* --- Estado inicial: transparente sobre el hero --- */
+  #barra :global(.barra-marca-oscuro) {
+    display: none;
+  }
+  #barra .barra-enlace {
+    color: color-mix(in oklab, var(--color-paper) 65%, transparent);
+  }
+  #barra .barra-enlace:hover {
+    color: var(--color-paper);
+  }
+  #barra .barra-cta,
+  #barra .barra-icono {
+    border-color: color-mix(in oklab, var(--color-paper) 28%, transparent);
+    color: var(--color-paper);
+  }
+  #barra .barra-cta:hover,
+  #barra .barra-icono:hover {
+    background-color: var(--color-amber);
+    border-color: var(--color-amber);
+    color: var(--color-ink-deep);
+  }
+
+  /* --- Velo de tinta: sigue sobre el hero, pero ya hay contenido pasando debajo --- */
+  #barra[data-velo='true'] {
+    background-color: color-mix(in oklab, var(--color-ink-deeper) 82%, transparent);
+    border-bottom-color: color-mix(in oklab, var(--color-paper) 10%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  /* --- Pasado el hero: papel --- */
+  #barra[data-fijo='true'] {
+    background-color: color-mix(in oklab, var(--color-paper) 90%, transparent);
+    border-bottom-color: var(--color-rule);
+    backdrop-filter: blur(10px);
+  }
+  #barra[data-fijo='true'] :global(.barra-marca-claro) {
+    display: none;
+  }
+  #barra[data-fijo='true'] :global(.barra-marca-oscuro) {
+    display: inline-flex;
+  }
+  #barra[data-fijo='true'] .barra-enlace {
+    color: var(--color-tinta-muted);
+  }
+  #barra[data-fijo='true'] .barra-enlace:hover {
+    color: var(--color-ink);
+  }
+  #barra[data-fijo='true'] .barra-cta {
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  #barra[data-fijo='true'] .barra-cta:hover {
+    background-color: var(--color-ink-deep);
+    border-color: var(--color-ink-deep);
+  }
+  #barra[data-fijo='true'] .barra-icono {
+    border-color: var(--color-rule-strong);
+    color: var(--color-tinta-muted);
+  }
+  #barra[data-fijo='true'] .barra-icono:hover {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  /* Con el panel abierto la barra siempre es papel, esté donde esté */
+  #barra[data-abierta='true'] {
+    background-color: var(--color-paper);
+    backdrop-filter: none;
+  }
+</style>
+
+<script>
+  const barra = document.getElementById('barra')
+  const panel = document.getElementById('barra-panel')
+  const alternar = document.getElementById('barra-alternar')
+
+  if (barra) {
+    // Dos centinelas: uno a 8px del origen (velo) y otro al final del hero (papel).
+    const centinelas: Record<string, string> = {
+      'centinela-velo': 'data-velo',
+      'centinela-hero': 'data-fijo',
+    }
+
+    if ('IntersectionObserver' in window) {
+      const observador = new IntersectionObserver(
+        (entradas) => {
+          for (const entrada of entradas) {
+            const atributo = centinelas[entrada.target.id]
+            if (atributo) barra.setAttribute(atributo, String(!entrada.isIntersecting))
+          }
+        },
+        { threshold: 0 },
+      )
+
+      for (const id of Object.keys(centinelas)) {
+        const nodo = document.getElementById(id)
+        if (nodo) observador.observe(nodo)
+      }
+    }
+  }
+
+  if (barra && panel && alternar) {
+    const cerrar = () => {
+      panel.hidden = true
+      alternar.setAttribute('aria-expanded', 'false')
+      alternar.setAttribute('aria-label', 'Abrir el menú de secciones')
+      barra.removeAttribute('data-abierta')
+    }
+
+    alternar.addEventListener('click', () => {
+      if (!panel.hidden) return cerrar()
+      panel.hidden = false
+      alternar.setAttribute('aria-expanded', 'true')
+      alternar.setAttribute('aria-label', 'Cerrar el menú de secciones')
+      barra.setAttribute('data-abierta', 'true')
+    })
+
+    // Al elegir una sección el panel sobra; Escape lo cierra igual.
+    panel.addEventListener('click', (evento) => {
+      if ((evento.target as HTMLElement).closest('a')) cerrar()
+    })
+    document.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Escape' && !panel.hidden) cerrar()
+    })
+  }
+</script>

@@ -1,0 +1,24 @@
+---
+/*
+  Cabecera de sección. La página está foliada como un documento: cada sección
+  lleva su número de orden y su rótulo sobre una línea de pauta.
+*/
+interface Props {
+  indice: string
+  rotulo: string
+  tono?: 'claro' | 'oscuro'
+  class?: string
+}
+
+const { indice, rotulo, tono = 'oscuro', class: clase = '' } = Astro.props
+
+const colorLinea = tono === 'claro' ? 'bg-paper/20' : 'bg-rule'
+const colorIndice = tono === 'claro' ? 'text-amber' : 'text-amber-deep'
+const colorRotulo = tono === 'claro' ? 'text-paper/55' : 'text-tinta-faint'
+---
+
+<div class={`flex items-center gap-4 ${clase}`}>
+  <span class={`meta ${colorIndice}`}>{indice}</span>
+  <span class={`meta ${colorRotulo}`}>{rotulo}</span>
+  <span class={`h-px flex-1 ${colorLinea}`}></span>
+</div>

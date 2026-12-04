@@ -1,0 +1,45 @@
+---
+import Marca from './Marca.astro'
+import { footer, marca } from '@/content/okd'
+
+const anio = new Date().getFullYear()
+---
+
+<footer class="border-t border-paper/10 bg-ink-deeper text-paper">
+  <div class="lienzo py-14 md:py-16">
+    <div class="grid gap-10 md:grid-cols-12 md:gap-8">
+      <div class="md:col-span-5">
+        <Marca tono="claro" />
+        <p class="mt-4 max-w-[22rem] text-[0.875rem] leading-relaxed text-paper/45">
+          {marca.descriptor}. Un espacio de trabajo por estudio: usuarios, clientes, expedientes,
+          documentos y agenda.
+        </p>
+      </div>
+
+      {
+        footer.columnas.map((columna) => (
+          <nav class="md:col-span-2" aria-label={columna.titulo}>
+            <p class="meta text-paper/35">{columna.titulo}</p>
+            <ul class="mt-4 space-y-2.5">
+              {columna.enlaces.map((enlace) => (
+                <li>
+                  <a
+                    href={enlace.href}
+                    class="text-[0.875rem] text-paper/65 transition-colors duration-200 hover:text-amber"
+                  >
+                    {enlace.etiqueta}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <div class="mt-12 flex flex-col gap-2 border-t border-paper/10 pt-6 text-[0.75rem] text-paper/35 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {anio} {marca.nombre}</p>
+      <p>Plataforma para estudios de abogados</p>
+    </div>
+  </div>
+</footer>

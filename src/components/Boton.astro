@@ -1,0 +1,32 @@
+---
+/*
+  Botón-enlace. Las variantes que usa la página: tinta sobre papel, ámbar sobre
+  tinta y fantasma (solo borde) para la acción secundaria de los bloques oscuros.
+*/
+interface Props {
+  href: string
+  variante?: 'tinta' | 'ambar' | 'fantasma-claro'
+  tamano?: 'md' | 'lg'
+  class?: string
+}
+
+const { href, variante = 'tinta', tamano = 'md', class: clase = '' } = Astro.props
+
+const base =
+  'group inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-tight transition-[background-color,color,border-color,transform] duration-200 active:translate-y-px'
+
+const tamanos = {
+  md: 'h-10 px-5 text-sm',
+  lg: 'h-12 px-6 text-[0.9375rem]',
+}
+
+const variantes = {
+  tinta: 'bg-ink text-paper hover:bg-ink-deep',
+  ambar: 'bg-amber text-ink-deep hover:bg-[oklch(0.87_0.13_84)]',
+  'fantasma-claro': 'border border-paper/25 text-paper hover:border-paper/60 hover:bg-paper/5',
+}
+---
+
+<a href={href} class={`${base} ${tamanos[tamano]} ${variantes[variante]} ${clase}`}>
+  <slot />
+</a>

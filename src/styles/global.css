@@ -1,0 +1,189 @@
+@import 'tailwindcss';
+
+/*
+  Okumet Document — web pública.
+
+  Los tokens de color vienen de la identidad del panel (okd-frontend/src/index.css):
+  azul tinta para las superficies de peso, ámbar como único acento y una base de papel
+  cálida en lugar del gris frío. Aquí se amplía con dos tonos de tinta más profundos para
+  las secciones oscuras y una familia serif para el display, que la aplicación no necesita.
+*/
+@theme {
+  /* --- Tinta --- */
+  --color-ink: oklch(0.32 0.06 266);
+  --color-ink-deep: oklch(0.21 0.028 266);
+  --color-ink-deeper: oklch(0.165 0.022 266);
+  --color-ink-soft: oklch(0.42 0.05 266);
+
+  /* --- Papel --- */
+  --color-paper: oklch(0.985 0.004 85);
+  --color-paper-2: oklch(0.962 0.008 85);
+  --color-paper-3: oklch(0.935 0.01 85);
+
+  /* --- Texto --- */
+  --color-tinta: oklch(0.23 0.02 265);
+  --color-tinta-muted: oklch(0.52 0.02 265);
+  --color-tinta-faint: oklch(0.66 0.015 265);
+
+  /* --- Acento --- */
+  --color-amber: oklch(0.83 0.13 82);
+  --color-amber-deep: oklch(0.68 0.13 72);
+
+  /* --- Semánticos (mismos valores que el panel) --- */
+  --color-success: oklch(0.62 0.13 158);
+  --color-warning: oklch(0.76 0.14 76);
+
+  /* --- Líneas --- */
+  --color-rule: oklch(0.89 0.008 85);
+  --color-rule-strong: oklch(0.82 0.01 85);
+
+  /* --- Tipografía --- */
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-display: 'Newsreader Variable', Newsreader, 'Iowan Old Style', Georgia, serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', monospace;
+
+  /* --- Radios (base 0.75rem, igual que el panel) --- */
+  --radius-base: 0.75rem;
+
+  /* --- Ritmo vertical de las secciones (se amplía en pantallas grandes) --- */
+  --spacing-seccion: 4.5rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* Ancho de la columna editorial y del medianil, usados por .lienzo y la retícula */
+    --lienzo: 76rem;
+    --margen: 1.5rem;
+  }
+
+  @media (width >= 48rem) {
+    :root {
+      --margen: 2.5rem;
+      --spacing-seccion: 6rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    :root {
+      --spacing-seccion: 7.5rem;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv02', 'cv03', 'cv04';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-amber);
+    color: var(--color-ink-deep);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-amber-deep);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* ---------------------------------------------------------------- utilidades */
+
+/* Columna principal: un solo sitio donde vive el ancho máximo y el margen lateral */
+@utility lienzo {
+  width: 100%;
+  max-width: var(--lienzo);
+  margin-inline: auto;
+  padding-inline: var(--margen);
+}
+
+/* Display serif con las proporciones que usamos en titulares */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+
+/* Metadato: el registro de los marcadores [Página N], códigos y etiquetas de campo */
+@utility meta {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Textura de papel: pauta horizontal muy tenue, como el reglado de una hoja */
+@utility pauta {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2.25rem,
+    color-mix(in oklab, var(--color-rule) 65%, transparent) 2.25rem,
+    color-mix(in oklab, var(--color-rule) 65%, transparent) calc(2.25rem + 1px)
+  );
+}
+
+@utility pauta-oscura {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2.25rem,
+    oklch(1 0 0 / 0.045) 2.25rem,
+    oklch(1 0 0 / 0.045) calc(2.25rem + 1px)
+  );
+}
+
+/* --------------------------------------------------- aparición con el scroll */
+
+/*
+  Fuera de @layer a propósito: el CSS sin capa gana a cualquier utilidad de
+  Tailwind, que es lo que necesita el estado de llegada. Y colgado de .js, para
+  que sin JavaScript el contenido se vea igual en lugar de quedarse invisible.
+*/
+.js .revelar {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.js .revelar.revelado {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .revelar {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,47 @@
+---
+import RotuloSeccion from './RotuloSeccion.astro'
+import { modulos } from '@/content/okd'
+---
+
+<section id="modulos" class="scroll-mt-20 border-b border-rule bg-paper-2">
+  <div class="lienzo py-seccion">
+    <RotuloSeccion indice={modulos.indice} rotulo={modulos.rotulo} class="revelar" />
+
+    <h2 class="revelar display mt-12 max-w-[24ch] text-[clamp(2rem,6vw,3.25rem)] text-ink lg:mt-14">
+      {modulos.titulo}
+    </h2>
+
+    {/*
+      Índice del sistema, en la línea de un sumario: una fila por módulo, sin
+      tarjetas flotantes. El detalle acompaña al resumen en la misma fila.
+    */}
+    <dl class="mt-12 border-t border-rule-strong lg:mt-16">
+      {
+        modulos.items.map((item, i) => (
+          <div
+            class="revelar group grid gap-2 border-b border-rule py-6 transition-colors duration-200 hover:bg-paper lg:grid-cols-12 lg:items-baseline lg:gap-8 lg:px-4 lg:py-7"
+            data-retardo={Math.min(i, 4) * 60}
+          >
+            <dt class="lg:col-span-3">
+              <span class="flex items-baseline gap-3">
+                <span
+                  class="mt-2 size-1.5 shrink-0 rounded-full bg-rule-strong transition-colors duration-200 group-hover:bg-amber"
+                  aria-hidden="true"
+                />
+                <span class="font-display text-[1.5rem] leading-none tracking-tight text-ink">
+                  {item.clave}
+                </span>
+              </span>
+            </dt>
+            <dd class="lg:col-span-4 pl-[0.9375rem] text-[0.9375rem] leading-snug font-medium tracking-tight text-ink lg:pl-0">
+              {item.resumen}
+            </dd>
+            <dd class="lg:col-span-5 pl-[0.9375rem] text-[0.875rem] leading-relaxed text-tinta-muted lg:pl-0">
+              {item.detalle}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

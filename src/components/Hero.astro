@@ -1,0 +1,119 @@
+---
+import Boton from './Boton.astro'
+import { hero } from '@/content/okd'
+
+const { caratula } = hero
+---
+
+<section class="relative overflow-hidden bg-ink-deeper text-paper">
+  {/* Pauta de papel invertida + una retícula vertical muy tenue: la textura del
+      documento, sin degradados ni formas decorativas. */}
+  <div class="pauta-oscura pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute inset-y-0 left-1/2 hidden w-full max-w-[76rem] -translate-x-1/2 lg:block"
+    aria-hidden="true"
+  >
+    <div class="mx-6 grid h-full grid-cols-12 md:mx-10">
+      {Array.from({ length: 12 }).map(() => <div class="border-l border-paper/[0.055] last:border-r"></div>)}
+    </div>
+  </div>
+
+  <div class="lienzo relative pt-30 pb-18 md:pt-36 md:pb-24 lg:pt-40 lg:pb-30">
+    <div class="grid items-end gap-14 lg:grid-cols-12 lg:gap-10">
+      {/* --- Columna editorial --- */}
+      <div class="lg:col-span-7">
+        <p class="revelar meta flex items-center gap-3 text-paper/45">
+          <span class="h-px w-8 bg-amber"></span>
+          {hero.eyebrow}
+        </p>
+
+        <h1
+          class="revelar display mt-7 text-[clamp(2.5rem,9vw,4.75rem)] text-paper"
+          data-retardo="80"
+        >
+          {hero.titulo[0]}
+          <span class="block text-paper/45">{hero.titulo[1]}</span>
+        </h1>
+
+        <p
+          class="revelar mt-8 max-w-[34rem] text-[1.0625rem] leading-relaxed text-paper/65 md:text-lg"
+          data-retardo="160"
+        >
+          {hero.entrada}
+        </p>
+
+        <div class="revelar mt-10 flex flex-wrap items-center gap-3" data-retardo="240">
+          <Boton href={hero.acciones.primaria.href} variante="ambar" tamano="lg">
+            {hero.acciones.primaria.etiqueta}
+          </Boton>
+          <Boton href={hero.acciones.secundaria.href} variante="fantasma-claro" tamano="lg">
+            {hero.acciones.secundaria.etiqueta}
+          </Boton>
+        </div>
+      </div>
+
+      {/* --- Diagrama: la carátula del expediente y lo que cuelga de ella --- */}
+      <div class="revelar lg:col-span-5" data-retardo="320">
+        <figure class="relative">
+          <figcaption class="meta mb-3 flex items-center justify-between text-paper/35">
+            <span>Estructura</span>
+            <span>Ejemplo</span>
+          </figcaption>
+
+          {/* La hoja */}
+          <div class="relative rounded-[0.75rem] bg-paper text-tinta shadow-[0_24px_60px_-28px_oklch(0_0_0/0.55)]">
+            <div class="flex items-center justify-between border-b border-rule px-5 py-3.5">
+              <span class="meta text-tinta-faint">{caratula.rotulo}</span>
+              <span
+                class="meta rounded-full bg-amber/20 px-2.5 py-1 text-[0.625rem] text-amber-deep"
+              >
+                {caratula.estado}
+              </span>
+            </div>
+
+            <dl class="px-5 py-1">
+              {
+                caratula.campos.map((fila) => (
+                  <div class="flex items-baseline justify-between gap-4 border-b border-rule/70 py-3 last:border-0">
+                    <dt class="meta shrink-0 text-tinta-faint">{fila.campo}</dt>
+                    <dd class="text-right text-sm font-medium tracking-tight text-ink">{fila.valor}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+
+          {/* Lo que cuelga del expediente, unido por una línea real */}
+          <ul class="relative mt-0 pl-6">
+            {
+              caratula.colgados.map((item, i) => (
+                <li class="relative pt-4">
+                  {/* tramo vertical */}
+                  <span
+                    class:list={[
+                      'absolute left-0 w-px bg-paper/20',
+                      i === caratula.colgados.length - 1 ? 'top-0 h-[calc(2rem+1px)]' : 'top-0 bottom-0',
+                    ]}
+                    aria-hidden="true"
+                  />
+                  {/* tramo horizontal + nodo */}
+                  <span class="absolute top-8 left-0 h-px w-4 bg-paper/20" aria-hidden="true" />
+                  <span class="absolute top-[1.8125rem] left-4 size-1.5 rounded-full bg-amber" aria-hidden="true" />
+
+                  <div class="ml-7 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 py-1.5">
+                    <span class="text-sm font-medium tracking-tight text-paper">{item.etiqueta}</span>
+                    <span class="text-[0.8125rem] text-paper/45">{item.detalle}</span>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  {/* Centinelas de la barra: el velo entra en cuanto se desplaza, el papel al salir del hero */}
+  <div id="centinela-velo" class="absolute top-2 h-px w-full" aria-hidden="true"></div>
+  <div id="centinela-hero" class="absolute bottom-0 h-px w-full" aria-hidden="true"></div>
+</section>

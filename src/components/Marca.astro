@@ -1,0 +1,39 @@
+---
+/*
+  Lockup de marca. El glifo es la balanza del favicon del panel
+  (okd-frontend/public/favicon.svg), redibujada como SVG inline para que herede
+  el color del contexto en el que se use.
+*/
+interface Props {
+  /** 'claro' sobre fondos de tinta, 'oscuro' sobre papel */
+  tono?: 'claro' | 'oscuro'
+  /** Oculta el nombre y deja solo el glifo (cabeceras muy estrechas) */
+  soloGlifo?: boolean
+  class?: string
+}
+
+const { tono = 'oscuro', soloGlifo = false, class: clase = '' } = Astro.props
+
+const colorNombre = tono === 'claro' ? 'text-paper' : 'text-ink'
+const fondoGlifo = tono === 'claro' ? 'bg-paper/10' : 'bg-ink'
+---
+
+<span class={`inline-flex items-center gap-2.5 ${clase}`}>
+  <span class={`grid size-8 shrink-0 place-items-center rounded-[0.5rem] ${fondoGlifo}`}>
+    <svg viewBox="0 0 32 32" aria-hidden="true" class="size-5 text-amber">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 8v16" />
+        <path d="M10 10h12" />
+        <path d="M8 22l-3-7h6z" />
+        <path d="M24 22l-3-7h6z" />
+      </g>
+    </svg>
+  </span>
+  {
+    !soloGlifo && (
+      <span class={`text-[0.9375rem] font-semibold tracking-tight ${colorNombre}`}>
+        Okumet<span class="font-normal opacity-60"> Document</span>
+      </span>
+    )
+  }
+</span>

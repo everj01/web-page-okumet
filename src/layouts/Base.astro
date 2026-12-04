@@ -1,0 +1,75 @@
+---
+import '@fontsource-variable/inter/wght.css'
+import '@fontsource-variable/newsreader/wght.css'
+import '@fontsource-variable/newsreader/wght-italic.css'
+import '@/styles/global.css'
+import { marca } from '@/content/okd'
+
+interface Props {
+  titulo?: string
+  descripcion?: string
+}
+
+const { titulo, descripcion = marca.descripcion } = Astro.props
+const tituloFinal = titulo ? `${titulo} · ${marca.nombre}` : `${marca.nombre} — ${marca.descriptor}`
+const canonical = new URL(Astro.url.pathname, Astro.site)
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloFinal}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#1f2340" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={tituloFinal} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:locale" content="es_PE" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {/* Marca JS antes de pintar: las animaciones de entrada solo existen si hay JS */}
+    <script is:inline>
+      document.documentElement.classList.add('js')
+    </script>
+  </head>
+
+  <body>
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
+    >
+      Ir al contenido
+    </a>
+    <slot />
+
+    <script>
+      // Aparición al entrar en pantalla. Un solo observer para toda la página; cada
+      // elemento se desconecta en cuanto se revela, y respetamos reduced-motion.
+      const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const elementos = document.querySelectorAll<HTMLElement>('.revelar')
+
+      if (reducido || !('IntersectionObserver' in window)) {
+        elementos.forEach((el) => el.classList.add('revelado'))
+      } else {
+        const observador = new IntersectionObserver(
+          (entradas) => {
+            for (const entrada of entradas) {
+              if (!entrada.isIntersecting) continue
+              const el = entrada.target as HTMLElement
+              el.style.transitionDelay = `${el.dataset.retardo ?? 0}ms`
+              el.classList.add('revelado')
+              observador.unobserve(el)
+            }
+          },
+          { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
+        )
+
+        elementos.forEach((el) => observador.observe(el))
+      }
+    </script>
+  </body>
+</html>

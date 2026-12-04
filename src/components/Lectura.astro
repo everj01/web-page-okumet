@@ -1,0 +1,131 @@
+---
+import RotuloSeccion from './RotuloSeccion.astro'
+import { lectura } from '@/content/okd'
+
+const { consulta, extraccion } = lectura
+
+// Tira de páginas del documento: las citadas se marcan sobre el total.
+const TOTAL_PAGINAS = 14
+
+const estiloConfianza: Record<string, string> = {
+  alta: 'bg-success/14 text-[oklch(0.42_0.11_158)]',
+  media: 'bg-warning/18 text-[oklch(0.48_0.12_76)]',
+  baja: 'bg-paper-3 text-tinta-faint',
+}
+---
+
+<section id="lectura" class="scroll-mt-20 border-b border-rule bg-paper">
+  <div class="lienzo py-seccion">
+    <RotuloSeccion indice={lectura.indice} rotulo={lectura.rotulo} class="revelar" />
+
+    <div class="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-16">
+      <h2 class="revelar display lg:col-span-6 text-[clamp(2rem,6vw,3.25rem)] text-ink">
+        {lectura.titulo}
+      </h2>
+      <p
+        class="revelar lg:col-span-5 lg:col-start-8 self-end text-[1.0625rem] leading-relaxed text-tinta-muted"
+        data-retardo="80"
+      >
+        {lectura.entrada}
+      </p>
+    </div>
+
+    {/* La regla que el sistema aplica al citar. Es el corazón de la sección. */}
+    <blockquote class="revelar mt-16 border-l-2 border-amber pl-6 md:mt-20 md:pl-10">
+      <p class="display max-w-[30ch] text-[clamp(1.5rem,4.2vw,2.5rem)] text-ink italic">
+        «{lectura.regla}»
+      </p>
+      <footer class="meta mt-5 text-tinta-faint">Regla de lectura del sistema</footer>
+    </blockquote>
+
+    <div class="mt-14 grid gap-px overflow-hidden rounded-[0.75rem] border border-rule bg-rule md:mt-20 lg:grid-cols-12">
+      {/* --- Consulta con cita de página --- */}
+      <div class="revelar bg-paper p-6 md:p-8 lg:col-span-7">
+        <p class="meta text-tinta-faint">{consulta.rotulo}</p>
+
+        <p class="mt-5 font-display text-[1.25rem] leading-snug text-ink md:text-[1.375rem]">
+          {consulta.pregunta}
+        </p>
+
+        <p class="mt-5 border-t border-rule pt-5 text-[0.9375rem] leading-relaxed text-tinta-muted">
+          {consulta.respuesta}
+        </p>
+
+        {/* Tira de páginas: se ve de un golpe de dónde sale la respuesta */}
+        <div class="mt-7">
+          <p class="meta text-tinta-faint">Páginas citadas</p>
+          <div class="mt-3 flex items-end gap-[3px]" role="img" aria-label={`Páginas citadas: ${consulta.paginas.join(', ')} de ${TOTAL_PAGINAS}`}>
+            {
+              Array.from({ length: TOTAL_PAGINAS }, (_, i) => i + 1).map((n) => {
+                const citada = consulta.paginas.includes(n)
+                return (
+                  <span
+                    class:list={[
+                      'flex-1 rounded-[2px] transition-[height,background-color] duration-300',
+                      citada ? 'h-9 bg-amber' : 'h-5 bg-paper-3',
+                    ]}
+                  />
+                )
+              })
+            }
+          </div>
+          <ul class="mt-3 flex flex-wrap gap-1.5">
+            {
+              consulta.paginas.map((n) => (
+                <li class="meta rounded-full bg-ink px-2.5 py-1 text-[0.625rem] text-paper">Pág. {n}</li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <p class="mt-6 border-t border-rule pt-4 text-[0.8125rem] leading-relaxed text-tinta-faint">
+          {consulta.nota}
+        </p>
+      </div>
+
+      {/* --- Campos detectados con su confianza --- */}
+      <div class="revelar bg-paper p-6 md:p-8 lg:col-span-5" data-retardo="120">
+        <p class="meta text-tinta-faint">{extraccion.rotulo}</p>
+
+        <ul class="mt-5 border-t border-rule">
+          {
+            extraccion.campos.map((fila) => (
+              <li class="flex items-center justify-between gap-3 border-b border-rule py-3">
+                <span class="text-sm font-medium tracking-tight text-ink">{fila.campo}</span>
+                <span class="flex shrink-0 items-center gap-2">
+                  <span class="meta text-tinta-faint">
+                    {fila.pagina === null ? 'sin página' : `pág. ${fila.pagina}`}
+                  </span>
+                  <span class={`meta rounded-full px-2 py-0.5 text-[0.625rem] ${estiloConfianza[fila.confianza]}`}>
+                    {fila.confianza}
+                  </span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <dl class="mt-6 space-y-2.5">
+          {
+            extraccion.niveles.map((nivel) => (
+              <div class="flex gap-2.5 text-[0.8125rem] leading-snug">
+                <dt class="w-12 shrink-0 font-medium text-ink">{nivel.nivel}</dt>
+                <dd class="text-tinta-faint">{nivel.texto}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <div class="mt-7 space-y-4 border-t border-rule pt-6">
+          {
+            extraccion.extras.map((extra) => (
+              <p class="text-[0.875rem] leading-relaxed text-tinta-muted">
+                <span class="font-medium text-ink">{extra.titulo}:</span> {extra.texto}
+              </p>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

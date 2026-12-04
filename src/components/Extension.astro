@@ -1,0 +1,27 @@
+---
+import Boton from './Boton.astro'
+import RotuloSeccion from './RotuloSeccion.astro'
+import { extension } from '@/content/okd'
+---
+
+<section id="extension" class="scroll-mt-20 border-b border-rule bg-paper-2">
+  <div class="lienzo py-seccion">
+    <RotuloSeccion indice={extension.indice} rotulo={extension.rotulo} class="revelar" />
+
+    <div class="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:items-end lg:gap-16">
+      <h2 class="revelar display lg:col-span-7 text-[clamp(1.875rem,5.5vw,3rem)] text-ink">
+        {extension.titulo}
+      </h2>
+
+      <div class="revelar lg:col-span-5" data-retardo="80">
+        <p class="text-[1.0625rem] leading-relaxed text-tinta-muted">{extension.entrada}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-4">
+          <Boton href={extension.accion.href} variante="tinta" tamano="md" class="pointer-events-none opacity-50">
+            {extension.accion.etiqueta}
+          </Boton>
+          <span class="meta text-tinta-faint">{extension.nota}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

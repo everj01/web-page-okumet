@@ -1,0 +1,53 @@
+---
+import RotuloSeccion from './RotuloSeccion.astro'
+import { agenda } from '@/content/okd'
+---
+
+<section id="agenda" class="relative scroll-mt-20 overflow-hidden bg-ink text-paper">
+  <div class="pauta-oscura pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+  <div class="lienzo relative py-seccion">
+    <RotuloSeccion indice={agenda.indice} rotulo={agenda.rotulo} tono="claro" class="revelar" />
+
+    <div class="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <h2 class="revelar display text-[clamp(2rem,6vw,3.25rem)] text-paper">{agenda.titulo}</h2>
+        <p class="revelar mt-7 text-[1.0625rem] leading-relaxed text-paper/60" data-retardo="80">
+          {agenda.entrada}
+        </p>
+
+        <div class="revelar mt-9" data-retardo="160">
+          <p class="meta text-paper/35">Estado del evento</p>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {
+              agenda.estados.map((estado) => (
+                <li class="rounded-full border border-paper/18 px-3 py-1 text-[0.8125rem] text-paper/70">
+                  {estado}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <p class="revelar mt-9 max-w-[30rem] border-t border-paper/12 pt-5 text-[0.875rem] leading-relaxed text-paper/45" data-retardo="200">
+          {agenda.nota}
+        </p>
+      </div>
+
+      {/* Los tipos de evento tal como los define el sistema, leídos como un rol de causas */}
+      <div class="revelar lg:col-span-6 lg:col-start-7" data-retardo="120">
+        <p class="meta text-paper/35">Tipos de evento</p>
+        <ul class="mt-4 border-t border-paper/12">
+          {
+            agenda.tipos.map((tipo, i) => (
+              <li class="flex items-baseline gap-5 border-b border-paper/12 py-3.5">
+                <span class="meta shrink-0 text-amber">{String(i + 1).padStart(2, '0')}</span>
+                <span class="font-display text-[1.25rem] leading-snug text-paper md:text-[1.375rem]">{tipo}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
