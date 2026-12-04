@@ -1,8 +1,8 @@
 {
   "rewrites": [
     {
-      "source": "/app/:path*",
-      "destination": "https://web-okumet-document.vercel.app/:path*"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
